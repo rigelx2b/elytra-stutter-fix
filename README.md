@@ -9,6 +9,8 @@ A client mod for servers that make elytra rockets faster than vanilla. Such serv
 |---|---|---|
 | 26.4 | Loader 0.20.1 or later and Fabric API 0.169.3 or later | 26.4.0.34-beta or later |
 
+The NeoForge build of 0.1.2 is a beta: it passes its automated tests but has not been flown in the game yet.
+
 Server plugins can support the mod by following [PROTOCOL.md](PROTOCOL.md). On Paper, the plugin below already does.
 
 ## Elytra Flight Speed, the Paper plugin
@@ -33,6 +35,10 @@ Other plugins can change the speeds too, see [API.md](API.md).
 | `paper-api` | What other plugins compile against |
 | `paper` | The plugin |
 | `example-plugin` | A small plugin that uses the API |
+
+## Made with AI
+
+The code, texts and icons in this repository were made with generative AI (Claude), directed by the owner.
 
 ## License
 

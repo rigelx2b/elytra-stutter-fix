@@ -12,7 +12,7 @@ Both sides use one custom payload channel, `elytra_stutter_fix:main`. The first 
 
 ## Client
 
-- Sends HELLO once after joining, and only if the server has announced the channel with `minecraft:register`.
+- Sends HELLO once after joining, and only if the server has announced the channel with `minecraft:register`. If the server withdraws the channel and announces it again, the client sends HELLO once more.
 - Changes nothing until a BOOST arrives. There is no setting that sets a speed.
 - Drops a BOOST with an unknown version or a value out of range: multiplier 1 to 10, burn ticks 0 to 400, fade ticks 0 to 200.
 - Applies a BOOST from the moment the rocket with that entity ID pushes the local player. Until that rocket is gone, every rocket attached to the player gets the multiplier. A new BOOST replaces the old one.
