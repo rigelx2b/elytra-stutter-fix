@@ -139,8 +139,7 @@ final class Flights implements Runnable, Listener {
         boolean gliding = player.isGliding() && !player.isInWater() && !player.isDead();
         Flyer.Rocket rocket = flyer.rocket;
         if (rocket != null) {
-            if (gliding && rocket.entity.isValid() && rocket.entity.getAttachedTo() == player
-                && Bukkit.getCurrentTick() <= rocket.lastTick) {
+            if (gliding && rocket.burns(Bukkit.getCurrentTick()) && rocket.entity.getAttachedTo() == player) {
                 flyer.fade = null;
                 burn(player, flyer, rocket, sample);
                 glideSpeed(player, 1.0);
@@ -149,6 +148,7 @@ final class Flights implements Runnable, Listener {
             end(player, flyer, gliding ? Reason.BURNED_OUT : Reason.FLIGHT_ENDED);
         }
         if (!gliding) {
+            hideRockets(player, flyer, false);
             flyer.fade = null;
             flyer.topMultiplier = 1.0;
         }
@@ -263,7 +263,7 @@ final class Flights implements Runnable, Listener {
             Bukkit.getCurrentTick() + entity.getTicksToDetonate() + FUSE_GRACE_TICKS, vanilla);
         rocket.byClient = byClient;
         flyer.rocket = rocket;
-        flyer.rockets.add(entity);
+        flyer.rockets.add(rocket);
         // Before the rocket spawns, so the client knows the boost first and never sees a hidden one.
         tellClient(player, rocket, multiplier(player, rocket), fadeTicks(player, rocket));
         hideRockets(player, flyer, hides(player, rocket));
@@ -315,9 +315,13 @@ final class Flights implements Runnable, Listener {
     /** All burning rockets together: an older vanilla one would pull the flyer back just the same. */
     private void hideRockets(Player player, Flyer flyer, boolean hide) {
         if (hide) {
-            flyer.rockets.forEach(rocket -> player.hideEntity(plugin, rocket));
+            flyer.rockets.forEach(rocket -> player.hideEntity(plugin, rocket.entity));
         } else if (flyer.hidden) {
-            flyer.rockets.forEach(rocket -> player.showEntity(plugin, rocket));
+            // A fast flyer can leave a rocket behind in a chunk that no longer ticks. It never goes
+            // off, stays attached and has to stay hidden.
+            int tick = Bukkit.getCurrentTick();
+            flyer.rockets.stream().filter(rocket -> rocket.burns(tick))
+                .forEach(rocket -> player.showEntity(plugin, rocket.entity));
         }
         flyer.hidden = hide;
     }
@@ -325,10 +329,10 @@ final class Flights implements Runnable, Listener {
     /** Forgets rockets that are gone. Showing one that never spawned clears its hide entry, which nothing else would. */
     private void pruneRockets(Player player, Flyer flyer) {
         flyer.rockets.removeIf(rocket -> {
-            if (rocket.isValid()) {
+            if (!rocket.entity.isDead() && (rocket.entity.isInWorld() || Bukkit.getCurrentTick() <= rocket.lastTick)) {
                 return false;
             }
-            player.showEntity(plugin, rocket);
+            player.showEntity(plugin, rocket.entity);
             return true;
         });
     }
@@ -337,13 +341,8 @@ final class Flights implements Runnable, Listener {
         Flyer.Rocket rocket = flyer.rocket;
         flyer.rocket = null;
         flyer.modifiers.endRocket();
-        if (reason != Reason.REPLACED) {
-            // A fast flyer can leave a rocket behind in a chunk that no longer ticks. It then never
-            // goes off, stays attached and must stay hidden.
-            if (Bukkit.getCurrentTick() <= rocket.lastTick) {
-                hideRockets(player, flyer, false);
-            }
-            flyer.hidden = false;
+        if (reason == Reason.FLIGHT_ENDED) {
+            hideRockets(player, flyer, false);
         }
         boolean canFade = reason == Reason.BURNED_OUT && rocket.multiplier > 1.0 && rocket.fadeTicks > 0
             && flyer.lastMove != null;

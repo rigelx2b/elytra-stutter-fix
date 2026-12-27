@@ -29,12 +29,20 @@ final class Flyer {
             this.lastTick = lastTick;
             this.vanilla = vanilla;
         }
+
+        /**
+         * Whether it is there and may still burn. {@code Entity.isValid} will not do: it is also
+         * false for a moment while a fast flyer's rocket is in a chunk that is not loaded yet.
+         */
+        boolean burns(int tick) {
+            return tick <= lastTick && !entity.isDead() && entity.isInWorld();
+        }
     }
 
     final Modifiers modifiers = new Modifiers();
 
     /** Every rocket fired in flight that may still burn. They are hidden and shown together. */
-    final List<Firework> rockets = new ArrayList<>();
+    final List<Rocket> rockets = new ArrayList<>();
     boolean hidden;
     @Nullable Rocket rocket;
 
