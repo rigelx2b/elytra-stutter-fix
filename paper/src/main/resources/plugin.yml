@@ -1,0 +1,10 @@
+name: ElytraFlightSpeed
+version: '${version}'
+main: dev.rigelx2b.flightspeed.FlightSpeedPlugin
+api-version: '26.4'
+description: Elytra and rocket speed per player, with an API for other plugins
+author: rigelx2b
+permissions:
+  elytraflightspeed.admin:
+    description: Use /elytraflightspeed
+    default: op

@@ -1,0 +1,49 @@
+plugins {
+	id 'java'
+}
+
+version = project.plugin_version
+base.archivesName = 'ElytraFlightSpeed'
+
+repositories {
+	maven { url = 'https://repo.papermc.io/repository/maven-public/' }
+	mavenCentral()
+}
+
+// The flight and message code the client mod uses too.
+sourceSets.main.java.srcDir rootProject.file('common/src/main/java')
+
+evaluationDependsOn ':paper-api' // its classes go into our jar
+
+dependencies {
+	compileOnly project(':paper-api')
+
+	testImplementation project(':paper-api')
+	testImplementation "io.papermc.paper:paper-api:${paper_api_version}"
+	testImplementation platform('org.junit:junit-bom:5.13.4')
+	testImplementation 'org.junit.jupiter:junit-jupiter'
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+processResources {
+	def props = [version: project.version]
+	inputs.properties props
+	filesMatching('plugin.yml') {
+		expand props
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	options.encoding = 'UTF-8'
+	options.release = 25
+	options.compilerArgs << '-Xlint:all'
+}
+
+test {
+	useJUnitPlatform()
+}
+
+jar {
+	from project(':paper-api').sourceSets.main.output
+	from rootProject.file('LICENSE')
+}

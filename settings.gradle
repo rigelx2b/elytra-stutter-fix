@@ -14,4 +14,4 @@ pluginManagement {
 }
 
 rootProject.name = 'elytra-stutter-fix'
-include 'common', 'fabric', 'neoforge'
+include 'common', 'fabric', 'neoforge', 'paper-api', 'paper', 'example-plugin'

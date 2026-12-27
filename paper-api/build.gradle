@@ -1,0 +1,35 @@
+plugins {
+	id 'java-library'
+}
+
+version = project.plugin_version
+base.archivesName = 'elytra-flight-speed-api'
+
+repositories {
+	maven { url = 'https://repo.papermc.io/repository/maven-public/' }
+	mavenCentral()
+}
+
+dependencies {
+	compileOnlyApi "io.papermc.paper:paper-api:${paper_api_version}"
+}
+
+java {
+	withSourcesJar()
+	withJavadocJar()
+}
+
+tasks.withType(JavaCompile).configureEach {
+	options.encoding = 'UTF-8'
+	options.release = 25
+	options.compilerArgs << '-Xlint:all'
+}
+
+javadoc {
+	options.encoding = 'UTF-8'
+	options.addBooleanOption('Xdoclint:all,-missing', true)
+}
+
+jar {
+	from rootProject.file('LICENSE')
+}

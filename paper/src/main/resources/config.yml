@@ -1,0 +1,22 @@
+# Elytra Flight Speed. The values below are vanilla, so nothing changes until you edit them.
+# After an edit, run /elytraflightspeed reload.
+
+default:
+  # How many times vanilla's speed (about 33 m/s) a rocket reaches: 1 to 10.
+  rocket-speed: 1.0
+  # How many times as long as vanilla a rocket burns: 0.1 to 10, and never more than 20 seconds.
+  rocket-time: 1.0
+  # How long a flyer keeps part of the extra speed after a rocket: 0 to 10 seconds. 0 is vanilla's
+  # own slow-down. Does nothing at rocket-speed 1.
+  fade-seconds: 0
+  # How many times vanilla's speed a glide without a rocket has: 0.1 to 4. Sinking speeds up just
+  # as much, so the glide angle stays the same. Above 3, even a level glide can hurt on landing.
+  glide-speed: 1.0
+
+# Other values for players with a permission. Group "vip" belongs to elytraflightspeed.group.vip.
+# The first group in this list that fits wins. A value left out comes from "default".
+# Operators need the permission too.
+groups: {}
+#  vip:
+#    rocket-speed: 2.0
+#    fade-seconds: 4

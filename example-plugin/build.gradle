@@ -1,0 +1,21 @@
+plugins {
+	id 'java'
+}
+
+base.archivesName = 'flight-speed-example'
+
+repositories {
+	maven { url = 'https://repo.papermc.io/repository/maven-public/' }
+	mavenCentral()
+}
+
+dependencies {
+	// compileOnly: the server gets these classes from the ElytraFlightSpeed plugin.
+	compileOnly project(':paper-api')
+}
+
+tasks.withType(JavaCompile).configureEach {
+	options.encoding = 'UTF-8'
+	options.release = 25
+	options.compilerArgs << '-Xlint:all'
+}

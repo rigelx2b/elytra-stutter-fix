@@ -1,0 +1,8 @@
+name: FlightSpeedExample
+version: '1.0'
+main: dev.rigelx2b.flightspeed.example.ExamplePlugin
+api-version: '26.4'
+depend: [ElytraFlightSpeed]
+commands:
+  tailwind:
+    description: Fly faster for 30 seconds
