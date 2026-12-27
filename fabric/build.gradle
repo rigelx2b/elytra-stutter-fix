@@ -1,0 +1,38 @@
+plugins {
+	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+
+version = project.mod_version
+base.archivesName = "elytra-stutter-fix-fabric-${minecraft_version}"
+
+// The loader-free code is compiled into each loader's jar.
+sourceSets.main.java.srcDir rootProject.file('common/src/main/java')
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	implementation "net.fabricmc:fabric-loader:${project.fabric_loader_version}"
+	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+	testImplementation "net.fabricmc:fabric-loader-junit:${project.fabric_loader_version}"
+}
+
+processResources {
+	def props = [version: project.version]
+	inputs.properties props
+	filesMatching('fabric.mod.json') {
+		expand props
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	options.encoding = 'UTF-8'
+	options.release = 25
+}
+
+test {
+	useJUnitPlatform()
+}
+
+jar {
+	from rootProject.file('LICENSE')
+}
