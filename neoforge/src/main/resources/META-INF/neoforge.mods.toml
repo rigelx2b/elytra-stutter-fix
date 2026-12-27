@@ -7,6 +7,7 @@ modId = "elytra_stutter_fix"
 version = "${version}"
 displayName = "Elytra Stutter Fix"
 authors = "rigelx2b"
+logoFile = "assets/elytra_stutter_fix/icon.png"
 description = "Smooth flight on servers that make elytra rockets faster. Changes nothing unless the server asks for it."
 
 [[mixins]]

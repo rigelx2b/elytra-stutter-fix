@@ -6,6 +6,7 @@
 	"description": "Smooth flight on servers that make elytra rockets faster. Changes nothing unless the server asks for it.",
 	"authors": ["rigelx2b"],
 	"license": "MIT",
+	"icon": "assets/elytra_stutter_fix/icon.png",
 	"environment": "client",
 	"entrypoints": {
 		"client": ["dev.rigelx2b.stutterfix.fabric.ElytraStutterFixFabric"]
