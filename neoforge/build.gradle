@@ -1,0 +1,46 @@
+plugins {
+	id 'net.neoforged.moddev' version "${moddev_version}"
+}
+
+version = project.mod_version
+base.archivesName = "elytra-stutter-fix-neoforge-${minecraft_version}"
+
+// Shared code is compiled into each loader's jar.
+sourceSets.main {
+	java.srcDirs rootProject.file('common/src/main/java'), rootProject.file('shared/src/main/java')
+	resources.srcDir rootProject.file('shared/src/main/resources')
+}
+
+neoForge {
+	enable {
+		version = project.neoforge_version
+		disableRecompilation = true
+	}
+	mods {
+		elytra_stutter_fix {
+			sourceSet sourceSets.main
+		}
+	}
+	runs {
+		client {
+			client()
+		}
+	}
+}
+
+processResources {
+	def props = [version: project.version, neoforge_version: project.neoforge_version]
+	inputs.properties props
+	filesMatching('META-INF/neoforge.mods.toml') {
+		expand props
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	options.encoding = 'UTF-8'
+	options.release = 25
+}
+
+jar {
+	from rootProject.file('LICENSE')
+}

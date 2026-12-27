@@ -1,0 +1,27 @@
+modLoader = "javafml"
+loaderVersion = "*"
+license = "MIT"
+
+[[mods]]
+modId = "elytra_stutter_fix"
+version = "${version}"
+displayName = "Elytra Stutter Fix"
+authors = "rigelx2b"
+description = "Smooth flight on servers that make elytra rockets faster. Changes nothing unless the server asks for it."
+
+[[mixins]]
+config = "elytra_stutter_fix.mixins.json"
+
+[[dependencies.elytra_stutter_fix]]
+modId = "neoforge"
+type = "required"
+versionRange = "[${neoforge_version},)"
+ordering = "NONE"
+side = "CLIENT"
+
+[[dependencies.elytra_stutter_fix]]
+modId = "minecraft"
+type = "required"
+versionRange = "[26.4,26.5)"
+ordering = "NONE"
+side = "CLIENT"
