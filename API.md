@@ -50,6 +50,8 @@ speeds.removeModifier(player, key);
 
 A value starts at the server's configuration. Modifiers are applied from the lowest priority to the highest, and by key within one priority. `multiply` scales the value and `set` replaces it. The result is clamped at the end. When each plugin added its modifier makes no difference.
 
+If your plugin sets a base speed, give that `set` a low priority such as -100. Other plugins' `multiply` then still counts on top of it.
+
 The key's namespace must be your plugin's, so plugins cannot replace each other's modifiers. A modifier goes away when it expires, when you remove it, when the player leaves, and when your plugin is disabled. Add it again when the player joins if it should last.
 
 ## React to rockets
