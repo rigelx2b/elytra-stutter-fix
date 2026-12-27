@@ -6,7 +6,7 @@ Draft, not published. The text, the icon and the code were made with generative 
 
 **Summary:** Smooth rocket flight on servers that make elytra faster and support this mod.
 
-**License:** MIT. **Side:** client. **Loaders:** Fabric (needs Fabric API), NeoForge. **Minecraft:** 26.4
+**License:** MIT. **Side:** client. **Loaders:** Fabric (needs Fabric API 0.169.3 or later), NeoForge. **Minecraft:** 26.4
 
 ## Description
 

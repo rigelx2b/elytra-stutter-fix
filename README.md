@@ -7,7 +7,7 @@ A client mod for servers that make elytra rockets faster than vanilla. Such serv
 
 | Minecraft | Fabric | NeoForge |
 |---|---|---|
-| 26.4 | Loader 0.20.1 or later and Fabric API | 26.4.0.34-beta or later |
+| 26.4 | Loader 0.20.1 or later and Fabric API 0.169.3 or later | 26.4.0.34-beta or later |
 
 Server plugins can support the mod by following [PROTOCOL.md](PROTOCOL.md). On Paper, the plugin below already does.
 
