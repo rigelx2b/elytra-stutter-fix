@@ -1,9 +1,10 @@
 package dev.rigelx2b.stutterfix;
 
+import java.io.ByteArrayOutputStream;
 import java.nio.BufferUnderflowException;
 import java.nio.ByteBuffer;
 
-/** The messages of PROTOCOL.md, as plain bytes. */
+/** The messages of PROTOCOL.md, as plain bytes, for both sides. */
 public final class Protocol {
 
     public static final String NAMESPACE = "elytra_stutter_fix";
@@ -29,6 +30,32 @@ public final class Protocol {
 
     public static byte[] hello() {
         return new byte[] {HELLO, VERSION, VERSION};
+    }
+
+    /** Whether {@code message} is a HELLO from a client that knows our version. */
+    public static boolean sharesVersion(byte[] message) {
+        ByteBuffer in = ByteBuffer.wrap(message);
+        try {
+            return in.get() == HELLO && varInt(in) <= VERSION && varInt(in) >= VERSION;
+        } catch (BufferUnderflowException | IllegalArgumentException e) {
+            return false;
+        }
+    }
+
+    public static byte[] write(Message message) {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        switch (message) {
+            case Boost boost -> {
+                out.write(BOOST);
+                varInt(out, VERSION);
+                varInt(out, boost.rocketId);
+                out.writeBytes(ByteBuffer.allocate(Float.BYTES).putFloat(boost.multiplier).array());
+                varInt(out, boost.burnTicks);
+                varInt(out, boost.fadeTicks);
+            }
+            case Stop stop -> out.write(STOP);
+        }
+        return out.toByteArray();
     }
 
     /** The server's message, or null when it is broken, unknown or out of range. */
@@ -67,5 +94,13 @@ public final class Protocol {
             }
         }
         throw new IllegalArgumentException("VarInt is too long");
+    }
+
+    private static void varInt(ByteArrayOutputStream out, int value) {
+        while ((value & ~0x7F) != 0) {
+            out.write(value & 0x7F | 0x80);
+            value >>>= 7;
+        }
+        out.write(value);
     }
 }

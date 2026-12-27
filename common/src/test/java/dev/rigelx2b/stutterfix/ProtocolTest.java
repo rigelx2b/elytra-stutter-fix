@@ -2,8 +2,10 @@ package dev.rigelx2b.stutterfix;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.HexFormat;
 import org.junit.jupiter.api.Test;
@@ -19,6 +21,24 @@ class ProtocolTest {
         assertArrayEquals(hex("00 01 01"), Protocol.hello());
         assertEquals(new Protocol.Boost(300, 2.5F, 45, 80), Protocol.read(hex("01 01 AC 02 40 20 00 00 2D 50")));
         assertInstanceOf(Protocol.Stop.class, Protocol.read(hex("02")));
+    }
+
+    @Test
+    void theServerWritesTheSameExamples() {
+        assertArrayEquals(hex("01 01 AC 02 40 20 00 00 2D 50"), Protocol.write(new Protocol.Boost(300, 2.5F, 45, 80)));
+        assertArrayEquals(hex("02"), Protocol.write(new Protocol.Stop()));
+        Protocol.Boost largest = new Protocol.Boost(Integer.MAX_VALUE, 10.0F, 400, 200);
+        assertEquals(largest, Protocol.read(Protocol.write(largest)));
+    }
+
+    @Test
+    void theServerChecksTheVersionRange() {
+        assertTrue(Protocol.sharesVersion(Protocol.hello()));
+        assertTrue(Protocol.sharesVersion(hex("00 01 AC 02")), "a newer client that still knows ours");
+        assertFalse(Protocol.sharesVersion(hex("00 02 03")));
+        assertFalse(Protocol.sharesVersion(hex("00 01")));
+        assertFalse(Protocol.sharesVersion(hex("02 01 01")));
+        assertFalse(Protocol.sharesVersion(new byte[0]));
     }
 
     @Test

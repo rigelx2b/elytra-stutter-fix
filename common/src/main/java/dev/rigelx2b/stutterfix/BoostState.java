@@ -8,11 +8,6 @@ package dev.rigelx2b.stutterfix;
  */
 public final class BoostState {
 
-    /** Vanilla's steady rocket speed in blocks per tick. */
-    static final double VANILLA_ROCKET_SPEED = 1.7;
-    static final double GLIDE_DRAG = 0.99;
-    /** Vanilla's push along the look per rocket and tick: 0.1 + 1.5 * 0.5. */
-    static final double PUSH = 0.85;
     /** How long a rocket may outlive its announced burn time before the boost is dropped. */
     static final int GRACE_TICKS = 20;
 
@@ -21,9 +16,8 @@ public final class BoostState {
     private Phase phase = Phase.IDLE;
     private Protocol.Boost boost;
     private int age;
-    private int fadeTick;
     private double lastSpeed;
-    private double ceiling;
+    private Fade fade;
 
     public void receive(byte[] bytes) {
         switch (Protocol.read(bytes)) {
@@ -56,7 +50,7 @@ public final class BoostState {
         if (phase == Phase.WAITING && entityId == boost.rocketId()) {
             phase = Phase.BURNING;
         }
-        return phase == Phase.BURNING ? PUSH * (boost.multiplier() - 1.0) : 0.0;
+        return phase == Phase.BURNING ? Flight.extraPush(boost.multiplier()) : 0.0;
     }
 
     /**
@@ -69,19 +63,11 @@ public final class BoostState {
             lastSpeed = speed;
             return 1.0;
         }
-        fadeTick++;
-        if (fadeTick > boost.fadeTicks() || speed <= VANILLA_ROCKET_SPEED) {
+        if (speed <= Flight.VANILLA_ROCKET_SPEED || !fade.advance()) {
             reset();
             return 1.0;
         }
-        double gain = fadeGain(fadeTick, boost.fadeTicks());
-        double limit = ceiling * GLIDE_DRAG * gain;
-        ceiling = limit;
-        if (speed > limit) {
-            return 1.0; // a dive, or the last push: vanilla's drag alone
-        }
-        ceiling = Math.min(speed * gain, limit);
-        return ceiling / speed;
+        return fade.hold(speed) / speed;
     }
 
     /**
@@ -96,13 +82,7 @@ public final class BoostState {
             reset();
         } else if (phase == Phase.BURNING && !rocketPresent) {
             phase = Phase.FADING;
-            fadeTick = 0;
-            ceiling = Math.min(lastSpeed, VANILLA_ROCKET_SPEED * boost.multiplier());
+            fade = new Fade(boost.fadeTicks(), lastSpeed, boost.multiplier());
         }
-    }
-
-    static double fadeGain(int tick, int fadeTicks) {
-        double weight = (1.0 + Math.cos(Math.PI * tick / fadeTicks)) / 2.0;
-        return 1.0 + (1.0 / GLIDE_DRAG - 1.0) * weight;
     }
 }
