@@ -33,6 +33,19 @@ class FlightTest {
         assertTrue(speed > 8.5 * Math.pow(Flight.GLIDE_DRAG, 80), "slower to fall than vanilla");
     }
 
+    /** Above the ceiling only the drag stays, and the speed never comes out below the ceiling. */
+    @Test
+    void theCeilingIsNotAStep() {
+        for (double part = 0.9905; part < 1.03; part += 0.0005) {
+            Fade fade = new Fade(80, 9.0, 5.88);
+            assertTrue(fade.advance());
+            double ceiling = fade.ceiling();
+            double speed = ceiling * part;
+            double after = fade.hold(speed);
+            assertEquals(Math.max(speed, ceiling), after, ceiling * 1.0E-3, "at " + part);
+        }
+    }
+
     @Test
     void noFadeTicksMeansNoFade() {
         assertEquals(false, new Fade(0, 5.0, 3.0).advance());

@@ -14,21 +14,20 @@ public final class ClientBoost {
     /** The local player's boost. */
     public static final BoostState STATE = new BoostState();
 
-    private static boolean helloSent;
     private static LocalPlayer lastPlayer;
 
     private ClientBoost() {}
 
     /** Joined or left a server. */
     public static void forget() {
-        helloSent = false;
-        STATE.reset();
+        STATE.forget();
     }
 
     /**
      * Runs after each client tick.
      *
-     * @param serverListens whether the server has announced our channel; that may come after joining
+     * @param serverListens whether the server has announced our channel; that may come after joining, and it
+     *                      may be withdrawn
      * @param send          sends a payload to the server
      */
     public static void endTick(Minecraft client, BooleanSupplier serverListens, Consumer<BoostPayload> send) {
@@ -40,8 +39,7 @@ public final class ClientBoost {
         if (player == null || client.level == null) {
             return;
         }
-        if (!helloSent && serverListens.getAsBoolean()) {
-            helloSent = true;
+        if (STATE.greet(serverListens.getAsBoolean())) {
             send.accept(new BoostPayload(Protocol.hello()));
         }
         int rocket = STATE.rocketId();
