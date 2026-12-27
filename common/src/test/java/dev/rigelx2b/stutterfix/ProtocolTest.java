@@ -42,6 +42,20 @@ class ProtocolTest {
     }
 
     @Test
+    void impossibleVersionRangesAreRefused() {
+        assertFalse(Protocol.sharesVersion(hex("00 00 01")), "versions start at 1");
+        assertFalse(Protocol.sharesVersion(hex("00 FF FF FF FF 0F 01")), "lowest version -1");
+        assertFalse(Protocol.sharesVersion(hex("00 01 FF FF FF FF 17")), "more than 32 bits");
+    }
+
+    @Test
+    void aVarIntHasAtMost32Bits() {
+        assertNull(Protocol.read(hex("01 81 80 80 80 10 01 40 20 00 00 2D 50")), "version 1 plus 2^32");
+        assertNull(Protocol.read(hex("01 01 AC 82 80 80 70 40 20 00 00 2D 50")), "rocket 300 plus more");
+        assertInstanceOf(Protocol.Boost.class, Protocol.read(hex("01 01 FF FF FF FF 07 40 20 00 00 2D 50")), "2^31 - 1");
+    }
+
+    @Test
     void laterFieldsAreIgnored() {
         assertEquals(new Protocol.Boost(300, 2.5F, 45, 80), Protocol.read(hex("01 01 AC 02 40 20 00 00 2D 50 07")));
     }

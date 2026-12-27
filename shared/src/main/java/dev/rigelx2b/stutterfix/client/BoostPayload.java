@@ -15,9 +15,11 @@ public record BoostPayload(byte[] bytes) implements CustomPacketPayload {
     public static final StreamCodec<FriendlyByteBuf, BoostPayload> CODEC =
         CustomPacketPayload.codec(BoostPayload::write, BoostPayload::read);
 
+    /** A server may send up to a megabyte; only the first bytes can mean anything. */
     private static BoostPayload read(FriendlyByteBuf buf) {
-        byte[] bytes = new byte[buf.readableBytes()];
+        byte[] bytes = new byte[Math.min(buf.readableBytes(), Protocol.MAX_BYTES)];
         buf.readBytes(bytes);
+        buf.skipBytes(buf.readableBytes());
         return new BoostPayload(bytes);
     }
 

@@ -14,6 +14,8 @@ public final class Protocol {
     public static final float MAX_MULTIPLIER = 10.0F;
     public static final int MAX_BURN_TICKS = 400;
     public static final int MAX_FADE_TICKS = 200;
+    /** The most bytes of a message that mean anything: a BOOST with four 5-byte VarInts and the float. */
+    public static final int MAX_BYTES = 1 + 4 * 5 + Float.BYTES;
 
     private static final byte HELLO = 0;
     private static final byte BOOST = 1;
@@ -36,7 +38,12 @@ public final class Protocol {
     public static boolean sharesVersion(byte[] message) {
         ByteBuffer in = ByteBuffer.wrap(message);
         try {
-            return in.get() == HELLO && varInt(in) <= VERSION && varInt(in) >= VERSION;
+            if (in.get() != HELLO) {
+                return false;
+            }
+            int lowest = varInt(in);
+            int highest = varInt(in);
+            return lowest >= 1 && lowest <= VERSION && highest >= VERSION;
         } catch (BufferUnderflowException | IllegalArgumentException e) {
             return false;
         }
@@ -88,6 +95,9 @@ public final class Protocol {
         int value = 0;
         for (int shift = 0; shift < 35; shift += 7) {
             byte b = in.get();
+            if (shift == 28 && (b & 0xF0) != 0) {
+                break; // more than 32 bits, or a sixth byte
+            }
             value |= (b & 0x7F) << shift;
             if ((b & 0x80) == 0) {
                 return value;

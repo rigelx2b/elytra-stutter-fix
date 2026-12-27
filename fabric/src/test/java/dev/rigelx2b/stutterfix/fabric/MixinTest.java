@@ -44,4 +44,15 @@ class MixinTest {
         assertArrayEquals(Protocol.hello(), BoostPayload.CODEC.decode(buf).bytes());
         assertEquals("elytra_stutter_fix:main", BoostPayload.TYPE.id().toString());
     }
+
+    @Test
+    void aHugePayloadIsReadToTheEndButNotKept() {
+        FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
+        buf.writeBytes(Protocol.write(new Protocol.Boost(300, 2.5F, 45, 80)));
+        buf.writeZero(1_000_000);
+        byte[] bytes = BoostPayload.CODEC.decode(buf).bytes();
+        assertEquals(0, buf.readableBytes(), "the game drops the connection over bytes left unread");
+        assertEquals(Protocol.MAX_BYTES, bytes.length);
+        assertEquals(new Protocol.Boost(300, 2.5F, 45, 80), Protocol.read(bytes));
+    }
 }
