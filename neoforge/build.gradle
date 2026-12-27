@@ -26,6 +26,16 @@ neoForge {
 			client()
 		}
 	}
+	unitTest {
+		enable()
+		testedMod = mods.elytra_stutter_fix
+	}
+}
+
+dependencies {
+	testImplementation platform('org.junit:junit-bom:5.13.4')
+	testImplementation 'org.junit.jupiter:junit-jupiter'
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
 processResources {
@@ -39,6 +49,18 @@ processResources {
 tasks.withType(JavaCompile).configureEach {
 	options.encoding = 'UTF-8'
 	options.release = 25
+}
+
+// NeoForge's JUnit launcher always runs as a dedicated server, which skips the "client" mixins.
+// Both targets are on the server too, so the test reads the same list for both sides.
+processTestResources {
+	from(rootProject.file('shared/src/main/resources')) {
+		filter { line -> line.replace('"client"', '"mixins"') }
+	}
+}
+
+test {
+	useJUnitPlatform()
 }
 
 jar {
