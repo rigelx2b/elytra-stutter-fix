@@ -26,6 +26,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
@@ -55,8 +56,6 @@ final class Flights implements Runnable, Listener {
     private static final int CLIENT_START_TICKS = 10;
     /** How many slow ticks in a row mean the client does not fly the boost. A turn has one or two. */
     private static final int CLIENT_SLOW_TICKS = 5;
-    /** Late move packets still count as part of the boost for this long. */
-    private static final int MOVE_CHECK_TICKS = 20;
     /** A longer move than this is a teleport for someone at vanilla speed. */
     private static final double MIN_LONGEST_MOVE = 10.0;
     /** A straight dive reaches gravity / 0.02 blocks per tick. */
@@ -67,12 +66,12 @@ final class Flights implements Runnable, Listener {
     private final NamespacedKey gravityKey;
     private final Map<UUID, Flyer> flyers = new HashMap<>();
     /** Null when this server's classes are unknown; rockets then stay at vanilla speed. */
-    private @Nullable MotionPackets motion;
+    private @Nullable Motion motion;
     private Settings settings;
     private Instant now = Instant.now();
     private int nowTick = -1;
 
-    Flights(Plugin plugin, ClientChannel channel, @Nullable MotionPackets motion, Settings settings) {
+    Flights(Plugin plugin, ClientChannel channel, @Nullable Motion motion, Settings settings) {
         this.plugin = plugin;
         this.channel = channel;
         this.motion = motion;
@@ -139,7 +138,7 @@ final class Flights implements Runnable, Listener {
         boolean gliding = player.isGliding() && !player.isInWater() && !player.isDead();
         Flyer.Rocket rocket = flyer.rocket;
         if (rocket != null) {
-            if (gliding && rocket.burns(Bukkit.getCurrentTick()) && rocket.entity.getAttachedTo() == player) {
+            if (gliding && rocket.pushes(player, Bukkit.getCurrentTick())) {
                 flyer.fade = null;
                 burn(player, flyer, rocket, sample);
                 glideSpeed(player, 1.0);
@@ -150,7 +149,6 @@ final class Flights implements Runnable, Listener {
         if (!gliding) {
             hideRockets(player, flyer, false);
             flyer.fade = null;
-            flyer.topMultiplier = 1.0;
         }
         fade(player, flyer, sample);
         glideSpeed(player, gliding ? value(player, SpeedProperty.GLIDE_SPEED) : 1.0);
@@ -177,8 +175,7 @@ final class Flights implements Runnable, Listener {
             Flight.push(from.getX(), look.getX(), multiplier),
             Flight.push(from.getY(), look.getY(), multiplier),
             Flight.push(from.getZ(), look.getZ(), multiplier)), target), rocket.byClient);
-        flyer.topMultiplier = Math.max(flyer.topMultiplier, multiplier);
-        flyer.lastBoostTick = Bukkit.getCurrentTick();
+        flyer.boostSpeed.add(Bukkit.getCurrentTick(), target);
     }
 
     private void fade(Player player, Flyer flyer, @Nullable Vector sample) {
@@ -190,7 +187,7 @@ final class Flights implements Runnable, Listener {
             flyer.fade = null;
             return;
         }
-        flyer.lastBoostTick = Bukkit.getCurrentTick();
+        flyer.boostSpeed.add(Bukkit.getCurrentTick(), flyer.fade.ceiling());
         // A heading measured a little while ago would hold a turning flyer back.
         if (sample == null || speed > flyer.fade.ceiling() || flyer.turning()) {
             return;
@@ -351,8 +348,8 @@ final class Flights implements Runnable, Listener {
         if (event.isFading()) {
             flyer.fade = new Fade(rocket.fadeTicks, flyer.lastMove.length(), rocket.multiplier);
             flyer.fadeByClient = rocket.byClient;
-        } else if (canFade && rocket.byClient) {
-            channel.send(player, new Protocol.Stop());
+        } else if (reason == Reason.BURNED_OUT && rocket.byClient) {
+            channel.send(player, new Protocol.Stop()); // or the client would fade alone
         }
     }
 
@@ -369,7 +366,7 @@ final class Flights implements Runnable, Listener {
         Location from = event.getFrom();
         Location to = event.getTo();
         if (from.getWorld() != to.getWorld()) {
-            flyer.forgetMotion();
+            forgetMotion(player, flyer);
             return;
         }
         Vector move = to.toVector().subtract(from.toVector());
@@ -377,7 +374,8 @@ final class Flights implements Runnable, Listener {
         if (length < 1.0E-4) {
             return; // only turned the head
         }
-        if (length > Math.max(longestBoostMove(flyer), 1.5 * VANILLA_DIVE_SPEED * SpeedProperty.GLIDE_SPEED.max())) {
+        if (length > Math.max(longestBoostMove(flyer.boostSpeed.top(Bukkit.getCurrentTick())),
+            1.5 * VANILLA_DIVE_SPEED * SpeedProperty.GLIDE_SPEED.max())) {
             flyer.lastMove = null; // a jump no flight makes
             flyer.moveBefore = null;
             return;
@@ -390,14 +388,32 @@ final class Flights implements Runnable, Listener {
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onTeleport(PlayerTeleportEvent event) {
-        Flyer flyer = flyers.get(event.getPlayer().getUniqueId());
+        forgetMotion(event.getPlayer());
+    }
+
+    /** A portal does not call the handler above: its event has a handler list of its own. */
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onWorldChange(PlayerChangedWorldEvent event) {
+        forgetMotion(event.getPlayer());
+    }
+
+    private void forgetMotion(Player player) {
+        Flyer flyer = flyers.get(player.getUniqueId());
         if (flyer != null) {
-            flyer.forgetMotion();
+            forgetMotion(player, flyer);
         }
     }
 
-    private static double longestBoostMove(Flyer flyer) {
-        return Math.max(MIN_LONGEST_MOVE, 1.5 * Flight.VANILLA_ROCKET_SPEED * flyer.topMultiplier);
+    /** Ends a fade on both sides. Some teleports keep the speed, so the client would go on with it. */
+    private void forgetMotion(Player player, Flyer flyer) {
+        if (flyer.fade != null && flyer.fadeByClient) {
+            channel.send(player, new Protocol.Stop());
+        }
+        flyer.forgetMotion();
+    }
+
+    private static double longestBoostMove(double boostSpeed) {
+        return Math.max(MIN_LONGEST_MOVE, 1.5 * boostSpeed);
     }
 
     /**
@@ -409,12 +425,12 @@ final class Flights implements Runnable, Listener {
     public void onFailMove(PlayerFailMoveEvent event) {
         Player player = event.getPlayer();
         Flyer flyer = flyers.get(player.getUniqueId());
-        if (event.getFailReason() != PlayerFailMoveEvent.FailReason.MOVED_TOO_QUICKLY || flyer == null
-            || flyer.lastBoostTick < 0 || Bukkit.getCurrentTick() - flyer.lastBoostTick > MOVE_CHECK_TICKS
+        double boostSpeed = flyer == null ? 0.0 : flyer.boostSpeed.top(Bukkit.getCurrentTick());
+        if (event.getFailReason() != PlayerFailMoveEvent.FailReason.MOVED_TOO_QUICKLY || boostSpeed == 0.0
             || !player.isGliding() || event.getFrom().getWorld() != event.getTo().getWorld()) {
             return;
         }
-        if (event.getFrom().distance(event.getTo()) <= longestBoostMove(flyer)) {
+        if (event.getFrom().distance(event.getTo()) <= longestBoostMove(boostSpeed)) {
             event.setAllowed(true);
             event.setLogWarning(false);
         }

@@ -4,6 +4,7 @@ import dev.rigelx2b.stutterfix.Fade;
 import java.util.ArrayList;
 import java.util.List;
 import org.bukkit.entity.Firework;
+import org.bukkit.entity.Player;
 import org.bukkit.util.Vector;
 import org.jspecify.annotations.Nullable;
 
@@ -37,6 +38,11 @@ final class Flyer {
         boolean burns(int tick) {
             return tick <= lastTick && !entity.isDead() && entity.isInWorld();
         }
+
+        /** Whether it may still push this player. A rocket stays behind when its player changes the world. */
+        boolean pushes(Player player, int tick) {
+            return burns(tick) && entity.getAttachedTo() == player && entity.getWorld() == player.getWorld();
+        }
     }
 
     final Modifiers modifiers = new Modifiers();
@@ -55,17 +61,15 @@ final class Flyer {
     int lastMoveTick;
     int packets;
 
-    /** The highest multiplier of this flight, which bounds how far one move can go. */
-    double topMultiplier = 1.0;
-    /** The last tick this plugin set the player's speed, or -1. */
-    int lastBoostTick = -1;
+    /** Bounds how far one move can go. */
+    final RecentSpeed boostSpeed = new RecentSpeed();
 
     void forgetMotion() {
         lastMove = null;
         moveBefore = null;
         packets = 0;
         fade = null;
-        lastBoostTick = -1;
+        boostSpeed.clear();
     }
 
     /** Whether the heading changed by more than about 6 degrees between the last two moves. */

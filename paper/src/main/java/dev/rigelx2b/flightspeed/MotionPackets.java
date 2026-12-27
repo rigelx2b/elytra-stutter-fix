@@ -15,7 +15,7 @@ import org.bukkit.util.Vector;
  * that is not ticking, which is common when flying fast into new terrain. So this class clears the
  * mark and sends the packet itself. It uses the server's own classes by reflection.
  */
-final class MotionPackets {
+final class MotionPackets implements Motion {
 
     private final MethodHandle getHandle;
     private final Field syncVelocity;
@@ -41,8 +41,8 @@ final class MotionPackets {
         send = lookup.unreflect(listener.getMethod("send", packet));
     }
 
-    /** Sets the velocity here and on the player's client. */
-    void send(Player player, Vector velocity) {
+    @Override
+    public void send(Player player, Vector velocity) {
         setQuietly(player, velocity);
         try {
             Object packet = newMotion.invoke(player.getEntityId(),
@@ -53,8 +53,8 @@ final class MotionPackets {
         }
     }
 
-    /** Sets the velocity here only, for a client that works it out itself. */
-    void setQuietly(Player player, Vector velocity) {
+    @Override
+    public void setQuietly(Player player, Vector velocity) {
         player.setVelocity(velocity);
         try {
             syncVelocity.setBoolean(getHandle.invoke(player), false);
