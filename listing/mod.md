@@ -38,4 +38,4 @@ The message format is open. PROTOCOL.md in the source repository describes it, s
 
 ### Made with AI
 
-The code, this text and the icon were made with generative AI (Claude), directed by the author.
+The code and this text were written with generative AI (Claude), and the icon was drawn with generative AI (GPT), all directed by the author.

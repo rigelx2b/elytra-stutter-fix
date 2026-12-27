@@ -38,7 +38,7 @@ Other plugins can change the speeds too, see [API.md](API.md).
 
 ## Made with AI
 
-The code, texts and icons in this repository were made with generative AI (Claude), directed by the owner.
+The code and texts in this repository were written with generative AI (Claude), and the icons were drawn with generative AI (GPT), all directed by the owner. The earlier icons in `listing/old-icons` were drawn by Claude.
 
 ## License
 
