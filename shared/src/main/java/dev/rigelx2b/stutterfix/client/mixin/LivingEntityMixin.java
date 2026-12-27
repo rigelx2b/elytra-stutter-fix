@@ -1,7 +1,7 @@
-package dev.rigelx2b.stutterfix.fabric.mixin;
+package dev.rigelx2b.stutterfix.client.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
-import dev.rigelx2b.stutterfix.fabric.ElytraStutterFixFabric;
+import dev.rigelx2b.stutterfix.client.ClientBoost;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
@@ -18,7 +18,7 @@ abstract class LivingEntityMixin {
         if ((Object) this != Minecraft.getInstance().player) {
             return velocity;
         }
-        double factor = ElytraStutterFixFabric.STATE.glide(velocity.length());
+        double factor = ClientBoost.STATE.glide(velocity.length());
         return factor == 1.0 ? velocity : velocity.scale(factor);
     }
 }

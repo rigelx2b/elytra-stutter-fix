@@ -5,8 +5,11 @@ plugins {
 version = project.mod_version
 base.archivesName = "elytra-stutter-fix-fabric-${minecraft_version}"
 
-// The loader-free code is compiled into each loader's jar.
-sourceSets.main.java.srcDir rootProject.file('common/src/main/java')
+// Shared code is compiled into each loader's jar.
+sourceSets.main {
+	java.srcDirs rootProject.file('common/src/main/java'), rootProject.file('shared/src/main/java')
+	resources.srcDir rootProject.file('shared/src/main/resources')
+}
 
 dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"

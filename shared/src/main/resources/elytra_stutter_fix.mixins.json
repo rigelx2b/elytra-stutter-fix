@@ -1,6 +1,6 @@
 {
 	"required": true,
-	"package": "dev.rigelx2b.stutterfix.fabric.mixin",
+	"package": "dev.rigelx2b.stutterfix.client.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"client": [
 		"FireworkRocketEntityMixin",

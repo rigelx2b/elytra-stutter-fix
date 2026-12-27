@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.rigelx2b.stutterfix.Protocol;
+import dev.rigelx2b.stutterfix.client.BoostPayload;
 import io.netty.buffer.Unpooled;
 import java.util.Arrays;
 import net.minecraft.SharedConstants;

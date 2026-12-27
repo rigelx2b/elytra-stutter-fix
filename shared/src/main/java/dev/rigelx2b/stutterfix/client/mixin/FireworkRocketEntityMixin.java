@@ -1,8 +1,8 @@
-package dev.rigelx2b.stutterfix.fabric.mixin;
+package dev.rigelx2b.stutterfix.client.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import dev.rigelx2b.stutterfix.fabric.ElytraStutterFixFabric;
+import dev.rigelx2b.stutterfix.client.ClientBoost;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.FireworkRocketEntity;
@@ -18,7 +18,7 @@ abstract class FireworkRocketEntityMixin {
         target = "Lnet/minecraft/world/entity/LivingEntity;addDeltaMovement(DDD)V"))
     private void elytraStutterFix$push(LivingEntity flyer, double x, double y, double z, Operation<Void> original) {
         if (flyer == Minecraft.getInstance().player) {
-            double extra = ElytraStutterFixFabric.STATE.rocketPush(((FireworkRocketEntity) (Object) this).getId());
+            double extra = ClientBoost.STATE.rocketPush(((FireworkRocketEntity) (Object) this).getId());
             if (extra != 0.0) {
                 Vec3 look = flyer.getLookAngle();
                 original.call(flyer, x + look.x * extra, y + look.y * extra, z + look.z * extra);

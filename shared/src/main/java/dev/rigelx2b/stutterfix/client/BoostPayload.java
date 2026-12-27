@@ -1,4 +1,4 @@
-package dev.rigelx2b.stutterfix.fabric;
+package dev.rigelx2b.stutterfix.client;
 
 import dev.rigelx2b.stutterfix.Protocol;
 import net.minecraft.network.FriendlyByteBuf;
