@@ -84,4 +84,4 @@ Call everything from the server's main thread. Other threads get an `IllegalStat
 
 Types and methods without `@ApiStatus.Experimental` keep working within version 1. Before 1.0 they may still change. `SpeedProperty` and `RocketEndEvent.Reason` may get new constants, so give a `switch` over them a `default`.
 
-[example-plugin](example-plugin) is a complete plugin of about 80 lines.
+[example-plugin](example-plugin) is a complete plugin of about 60 lines.
